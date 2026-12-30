@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.OSHubMirror" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#22D3EE</item>
+        <item name="colorPrimaryVariant">#0E7490</item>
+        <item name="colorOnPrimary">#04121A</item>
+        <item name="colorSecondary">#8B5CF6</item>
+        <item name="colorSecondaryVariant">#6D28D9</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorAccent">#22D3EE</item>
+        <item name="android:colorBackground">#080B14</item>
+        <item name="android:windowBackground">#080B14</item>
+        <item name="android:statusBarColor">#080B14</item>
+        <item name="android:navigationBarColor">#080B14</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">#F8FAFC</item>
+        <item name="android:textColorSecondary">#94A3B8</item>
+    </style>
+</resources>
