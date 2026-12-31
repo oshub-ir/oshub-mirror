@@ -11,8 +11,8 @@ android {
         applicationId = "com.oshub.mirror"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 4
+        versionName = "2.2-Pro"
     }
 
     buildTypes {
@@ -36,4 +36,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.car.app:app:1.4.0")
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+    // Pro v2.2: real QR code on the car-monitor channel lock screen
+    implementation("com.google.zxing:core:3.5.3")
 }
