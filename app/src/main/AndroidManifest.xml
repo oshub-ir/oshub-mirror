@@ -8,6 +8,17 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Landscape rotation lock overlay -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Classic self-install (package installer intent, Android 8+) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Shizuku API v23 runtime permission (same permission MyCarPlayer declares) -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+    <!-- Pro v2.0: media volume keys from the phone dashboard / car screen + keep-awake wake lock -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Pro v2.2: @oshub_ir channel membership lock (@OshubDLBot backend) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Android Auto / Car App Library -->
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
@@ -16,6 +27,47 @@
     <uses-feature
         android:name="android.hardware.type.automotive"
         android:required="false" />
+
+    <!-- Android 11+ package visibility: Shizuku, Android Auto and the system/OEM
+         package installers used by the classic self-install flow -->
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.google.android.projection.gearhead" />
+        <package android:name="com.google.android.packageinstaller" />
+        <package android:name="com.android.packageinstaller" />
+        <package android:name="com.samsung.android.packageinstaller" />
+        <package android:name="com.miui.packageinstaller" />
+        <package android:name="com.oplus.packageinstaller" />
+        <package android:name="com.coloros.packageinstaller" />
+        <package android:name="com.sec.android.app.samsungapps" />
+        <!-- KingInstaller self-install: resolve the stock system package installer
+             (findSystemInstaller) without any app chooser stealing the intent -->
+        <intent>
+            <action android:name="android.intent.action.INSTALL_PACKAGE" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+        <!-- Quick-launch strip (Pro v2.0): installed car / media apps -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.neshan.panorama" />
+        <package android:name="com.balad.android" />
+        <package android:name="ir.balad.android" />
+        <package android:name="com.waze" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.aparat.android" />
+        <package android:name="com.aparat" />
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -31,11 +83,14 @@
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
             android:value="5" />
+        <!-- Shizuku v3 client support (API 13+) -->
+        <meta-data
+            android:name="moe.shizuku.client.V3_SUPPORT"
+            android:value="true" />
 
         <activity
             android:name=".MainActivity"
-            android:exported="true"
-            android:label="@string/app_name">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -58,6 +113,28 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection"
             android:stopWithTask="false" />
+
+        <!-- Shizuku provider: lets the app open the stock package installer as shell UID
+             (KingInstaller Shizuku Trick) so initiatingPackageName = packageinstaller and
+             installerPackageName = com.android.vending, without aShell You / KingInstaller. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- FileProvider for the classic self-install flow (cached copy of the current APK) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- Accessibility service used to dispatch touch gestures (no root required) -->
         <service
